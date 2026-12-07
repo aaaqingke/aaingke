@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾屿造梦师 · 双人探险建模</title>
+<style>body{margin:0;padding:24px;background:#07110f;min-height:100vh;display:flex;align-items:center;justify-content:center}#island-makers{width:100%}@media(max-width:600px){body{padding:8px}}</style>
+</head>
+<body><div id="island-makers">
+  <style>
+    #island-makers{--ink:#eef7ef;--muted:#9bb3a5;--gold:#ffc96a;--mint:#71e3bb;--panel:#11261f;--line:#315346;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:var(--ink);width:100%;max-width:1080px;margin:0 auto}
+    #island-makers *{box-sizing:border-box}
+    #island-makers .game{border:1px solid #355749;border-radius:20px;overflow:hidden;background:#0b1715;box-shadow:0 24px 70px #05100dcc}
+    #island-makers .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;background:#10231d;border-bottom:1px solid #29473a}
+    #island-makers .brand{display:flex;align-items:center;gap:12px}.mark{font-size:22px}.brand h2{font-weight:600;font-size:16px;letter-spacing:.04em}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+    #island-makers .top-right{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px}.live{color:#9df1be}.live:before{content:"";display:inline-block;width:7px;height:7px;background:#71e3a5;border-radius:50%;margin-right:7px;box-shadow:0 0 10px #71e3a5}
+    #island-makers .layout{display:grid;grid-template-columns:minmax(0,1fr) 264px;min-height:530px}
+    #island-makers .world{position:relative;min-height:530px;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#47756a 0,#234a43 30%,#14352f 60%,#0d2421 100%)}
+    #island-makers .sky{position:absolute;inset:0;background:linear-gradient(180deg,#7ec9c0 0%,#4a887e 29%,transparent 65%);opacity:.42}
+    #island-makers .sun{position:absolute;top:42px;right:15%;width:58px;height:58px;border-radius:50%;background:#ffe8a8;box-shadow:0 0 60px 18px #ffe49c55}
+    #island-makers .mist{position:absolute;left:-10%;right:-10%;top:37%;height:30%;background:linear-gradient(180deg,transparent,#b0ddd322,transparent);filter:blur(10px)}
+    #island-makers .terrain{position:absolute;width:650px;height:440px;left:50%;top:51%;transform:translate(-50%,-50%) rotateX(58deg) rotateZ(-36deg);transform-style:preserve-3d}
+    #island-makers .tile{position:absolute;width:80px;height:80px;border:1px solid #8ed0a42b;background:linear-gradient(145deg,#548e69,#39785d);box-shadow:inset 0 0 0 1px #193d38,0 14px 0 #225141,0 21px 20px #081b1b88}
+    #island-makers .tile:nth-child(3n){background:linear-gradient(145deg,#4c8967,#2f6f59)}#island-makers .tile:nth-child(4n){background:linear-gradient(145deg,#6b9b67,#477a56)}
+    #island-makers .tile.water{background:linear-gradient(145deg,#478d91,#25647a);box-shadow:inset 0 0 0 1px #a2e0ca55,0 9px 0 #1d4854,0 19px 20px #081b1b88}
+    #island-makers .tile.bridge{background:repeating-linear-gradient(0deg,#956c43 0 12px,#b58955 12px 17px);box-shadow:inset 0 0 0 1px #d3aa74,0 8px 0 #684c32,0 14px 18px #081b1b88}
+    #island-makers .decor{position:absolute;transform:rotateZ(36deg) rotateX(-58deg);transform-origin:center;filter:drop-shadow(7px 12px 3px #10281b88)}
+    #island-makers .tree{font-size:39px}.rock{font-size:31px}.crystal{font-size:31px;filter:drop-shadow(0 0 12px #65f2e6)}
+    #island-makers .avatar{position:absolute;z-index:3;font-size:38px;transform:rotateZ(36deg) rotateX(-58deg);transform-origin:center;transition:left .38s ease,top .38s ease;filter:drop-shadow(4px 9px 2px #10281b)}
+    #island-makers .label{position:absolute;top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;letter-spacing:.08em;background:#0b1715dd;color:#e9f7eb;border:1px solid #8fc8a288;border-radius:99px;padding:3px 7px}
+    #island-makers .beacon{position:absolute;z-index:2;transform:rotateZ(36deg) rotateX(-58deg);font-size:30px;filter:drop-shadow(0 0 14px #ffe16b)}
+    #island-makers .scene-caption{position:absolute;left:20px;top:18px;color:#d9f0e0}.scene-caption strong{display:block;font-size:14px;font-weight:500}.scene-caption span{font-size:11px;color:#b7d0bf}
+    #island-makers .objective{position:absolute;left:20px;bottom:18px;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #a9d89b5c;background:#0c211ddb;border-radius:12px;backdrop-filter:blur(8px);font-size:12px}
+    #island-makers .objective b{display:block;font-weight:500}.objective small{color:#a9c5b2}.objective .seal{font-size:21px}
+    #island-makers .players{position:absolute;right:18px;bottom:18px;display:flex;gap:7px}
+    #island-makers .player-pill{border:1px solid #7eaf9966;background:#102720de;border-radius:10px;padding:7px 10px;font-size:10px;color:#bed0c5}
+    #island-makers .player-pill.active{border-color:#f3cc72;color:#fff0bd;box-shadow:0 0 0 1px #f3cc7244}
+    #island-makers aside{padding:20px 18px;background:#10211c;border-left:1px solid #29473a;display:flex;flex-direction:column;gap:17px}
+    #island-makers .section-title{font-size:10px;letter-spacing:.14em;color:#9cb6a8;text-transform:uppercase}
+    #island-makers .mission h3{font-size:17px;font-weight:500;line-height:1.35;margin:6px 0}.mission p{font-size:12px;color:#a9c0b3;line-height:1.6}
+    #island-makers .progressline{height:4px;background:#254137;border-radius:99px;margin-top:12px;overflow:hidden}.progressline i{display:block;height:100%;background:linear-gradient(90deg,#91dd9d,#f5d475);width:33%;transition:width .3s}
+    #island-makers .resource{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #2a463a;color:#c8d9cd;font-size:12px}.resource b{font-weight:500;color:#fff}
+    #island-makers .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #island-makers button{font:inherit;color:#eaf5ed;background:#1a352b;border:1px solid #42634f;border-radius:10px;padding:10px 8px;cursor:pointer;transition:.18s}
+    #island-makers button:hover{background:#244636;border-color:#79be91;transform:translateY(-1px)}
+    #island-makers button:focus-visible{outline:2px solid #f3cd73;outline-offset:2px}
+    #island-makers button.primary{background:#d7b86d;color:#19271c;border-color:#f2d589;font-weight:600}
+    #island-makers button.primary:hover{background:#ebcb7d}
+    #island-makers button .ico{display:block;font-size:18px;margin-bottom:5px}
+    #island-makers .hint{font-size:11px;color:#98b0a1;line-height:1.55}
+    #island-makers .toast{min-height:34px;padding:8px 10px;border-left:2px solid #e8c66e;background:#182d25;color:#d9e9dd;font-size:11px;line-height:1.5;border-radius:0 7px 7px 0}
+    @media(max-width:720px){#island-makers .layout{grid-template-columns:1fr}.world{min-height:430px!important}.terrain{transform:translate(-50%,-50%) rotateX(58deg) rotateZ(-36deg) scale(.76)}#island-makers aside{border-left:0;border-top:1px solid #29473a;display:grid;grid-template-columns:1fr 1fr;gap:14px}.mission{grid-column:1/-1}.actions{grid-column:1/-1}.resources{grid-column:1/-1}.hint{grid-column:1/-1}}
+    @media(max-width:420px){#island-makers .top{padding:12px}.top-right{gap:8px!important}.world{min-height:380px!important}.terrain{scale:.62}.players{bottom:68px!important;left:15px;right:auto}.objective{bottom:15px!important;left:12px!important}.scene-caption{left:12px!important}#island-makers aside{padding:16px}}
+  </style>
+  <div class="game">
+    <header class="top"><div class="brand"><span class="mark">✦</span><div><div class="eyebrow">Co-op adventure · 01</div><h2>雾屿造梦师</h2></div></div><div class="top-right"><span class="live">双人联机</span><span>◷ 08:42</span></div></header>
+    <div class="layout">
+      <section class="world" aria-label="雾屿三维探险场景">
+        <div class="sky"></div><div class="sun"></div><div class="mist"></div>
+        <div class="scene-caption"><strong>雾屿 · 回声峡湾</strong><span>探索地图　·　黄昏</span></div>
+        <div class="terrain" id="terrain"></div>
+        <div class="objective"><span class="seal">⌖</span><div><b>共同点亮远古灯塔</b><small id="objective-text">收集 3 枚星晶，搭起断桥</small></div></div>
+        <div class="players"><span class="player-pill active" id="pill-a">🧭 阿岚 · 建造者</span><span class="player-pill" id="pill-b">🔦 小屿 · 探路者</span></div>
+      </section>
+      <aside>
+        <section class="mission"><div class="section-title">当前章节 · 01 / 03</div><h3>穿过回声峡湾</h3><p>雾墙正在靠近。两位探险家要分头找材料，再一起把路搭到灯塔。</p><div class="progressline"><i id="progress"></i></div></section>
+        <section class="resources"><div class="section-title">共享背包</div><div class="resource"><span>✧ 星晶</span><b id="crystals">1 / 3</b></div><div class="resource"><span>▰ 浮木</span><b id="wood">2</b></div><div class="resource"><span>◈ 灯塔能量</span><b id="energy">0%</b></div></section>
+        <section><div class="section-title" style="margin-bottom:9px">双人协作</div><div class="actions"><button id="explore"><span class="ico">🧭</span>探索前方</button><button id="gather"><span class="ico">✧</span>采集星晶</button><button id="build" class="primary"><span class="ico">🪵</span>一起搭桥</button><button id="switch"><span class="ico">⇄</span>切换队友</button></div></section>
+        <div class="toast" id="message" aria-live="polite">阿岚发现了峡湾边的一枚星晶。小屿正在查看对岸。</div>
+        <div class="hint">搭桥需要 3 枚星晶和 2 根浮木。<br>一人找材料，一人规划路线。</div>
+      </aside>
+    </div>
+  </div>
+  <script>
+    (()=>{const root=document.getElementById("island-makers"),terrain=root.querySelector("#terrain"),tiles=[],cols=8,rows=5;let crystal=1,wood=2,energy=0,active=0,step=0,bridge=false;
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const t=document.createElement("div");t.className="tile"+((x===5&&y>=1&&y<=3&&!bridge)?" water":"");t.style.left=(x*80)+"px";t.style.top=(y*80)+"px";terrain.appendChild(t);tiles.push(t)}
+      const add=(emoji,x,y,cls,label)=>{const el=document.createElement("div");el.className=cls;el.textContent=emoji;if(label){const l=document.createElement("span");l.className="label";l.textContent=label;el.appendChild(l)}el.style.left=(x*80+20)+"px";el.style.top=(y*80+4)+"px";terrain.appendChild(el);return el};
+      add("🌲",1,0,"decor tree");add("🌲",7,0,"decor tree");add("🪨",2,3,"decor rock");add("💎",3,1,"decor crystal");add("🪨",6,3,"decor rock");const beacon=add("🗼",7,2,"beacon");
+      const a=add("🧑🏻‍🚀",1,2,"avatar","阿岚"),b=add("🧑🏽‍🚀",2,2,"avatar","小屿");
+      const say=s=>root.querySelector("#message").textContent=s, update=()=>{root.querySelector("#crystals").textContent=crystal+" / 3";root.querySelector("#wood").textContent=wood;root.querySelector("#energy").textContent=energy+"%";root.querySelector("#progress").style.width=Math.min(100,20+crystal*15+energy*.5)+"%";root.querySelector("#pill-a").classList.toggle("active",active===0);root.querySelector("#pill-b").classList.toggle("active",active===1);root.querySelector("#objective-text").textContent=energy>=100?"灯塔已点亮，章节完成！":bridge?"过桥抵达灯塔，完成最后的共鸣":"收集 3 枚星晶，搭起断桥"};
+      const move=(el,x,y)=>{el.style.left=(x*80+20)+"px";el.style.top=(y*80+4)+"px"};
+      root.querySelector("#switch").onclick=()=>{active=1-active;say(active?"小屿接过火把，准备探路。":"阿岚拿起建造工具，检查材料。");update()};
+      root.querySelector("#explore").onclick=()=>{step++;if(active===0)move(a,Math.min(4,2+step%3),2);else move(b,Math.min(4,2+step%3),3);if(crystal<3){crystal++;say((active?"小屿":"阿岚")+"在潮汐石缝里找到一枚星晶！")}else{wood++;say("沿着海岸又捡到一根浮木，背包更充足了。")}update()};
+      root.querySelector("#gather").onclick=()=>{if(crystal<3){crystal++;add("✧",3+crystal,1,"decor crystal");say((active?"小屿":"阿岚")+"采下一枚星晶，碎光映亮了雾。")}else{wood++;say("星晶已经够了，顺手收集到一根浮木。")}update()};
+      root.querySelector("#build").onclick=()=>{if(!bridge&&crystal>=3&&wood>=2){bridge=true;tiles.forEach((t,i)=>{const x=i%cols,y=Math.floor(i/cols);if(x===5&&y>=1&&y<=3)t.className="tile bridge"});wood-=2;say("两人合力搭好浮木桥！灯塔就在前方。")}else if(!bridge){say("还差材料：需要 "+Math.max(0,3-crystal)+" 枚星晶和 "+Math.max(0,2-wood)+" 根浮木。")}else{energy=Math.min(100,energy+50);say(energy===100?"共鸣完成！雾屿的灯塔重新亮起。":"两人同时触碰灯塔，远古符文亮起一半。")}update()};
+      update();
+    })();
+  </script>
+</div>
+</body></html>
+
