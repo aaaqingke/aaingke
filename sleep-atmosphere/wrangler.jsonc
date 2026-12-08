@@ -3,6 +3,11 @@
   "name": "sleep-analytics-api",
   "main": "worker.js",
   "compatibility_date": "2026-12-08",
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true }
+  },
   "d1_databases": [
     {
       "binding": "DB",
