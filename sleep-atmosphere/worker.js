@@ -1,4 +1,4 @@
-const allowedOrigin = 'https://quiet-night-sky.pages.dev';
+const allowedOrigin = 'https://quiet-night-sleep.pages.dev';
 const corsHeaders = {
   'Access-Control-Allow-Origin': allowedOrigin,
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
