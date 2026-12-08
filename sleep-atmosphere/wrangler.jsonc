@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sleep-analytics-api",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-08",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sleep-usage",
+      "database_id": "701d65b5-95ae-412c-98e4-d2e383b33d67"
+    }
+  ]
+}
