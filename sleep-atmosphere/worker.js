@@ -45,3 +45,4 @@ export default {
     return json({ ok: true }, 202);
   }
 };
+// Cloudflare Workers Builds deployment trigger (2026-12-08)
