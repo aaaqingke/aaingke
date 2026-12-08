@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050914" />
+  <title>��ҹ �� �����ǿ�</title>
+  <style>
+    :root { color-scheme: dark; --glow: 170, 177, 255; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #050914; }
+    body { font-family: Georgia, "Noto Serif SC", serif; touch-action: none; user-select: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      background: radial-gradient(ellipse at 50% 100%, #102b45 0%, transparent 54%),
+      radial-gradient(ellipse at 18% 8%, #122545 0%, transparent 52%),
+      linear-gradient(160deg, #0a1931 0%, #070e20 48%, #03060e 100%); }
+    .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 28%, rgba(2,5,14,.25) 100%); }
+    .whisper { position: fixed; left: 50%; bottom: clamp(36px, 8vh, 78px); transform: translateX(-50%); color: rgba(202,214,239,.28); font-size: 12px; letter-spacing: .34em; white-space: nowrap; pointer-events: none; animation: breathe 8s ease-in-out infinite; }
+    @keyframes breathe { 0%,100% { opacity: .42; } 50% { opacity: .9; } }
+    @media (prefers-reduced-motion: reduce) { .whisper { animation: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="sky" aria-label="��������ָ��������Ღ�����ǿ�"></canvas>
+  <div class="vignette"></div>
+  <div class="whisper">���Ღ��ҹɫ</div>
+  <script>
+    (() => {
+      const canvas = document.querySelector('#sky');
+      const ctx = canvas.getContext('2d');
+      const settings = { starCount: 90, trailLife: 4200, rippleLife: 9000, glow: '170, 177, 255' };
+      let width, height, ratio, stars = [], trails = [], ripples = [], lastFrame = 0, lastTrail = 0;
+      const random = (min, max) => Math.random() * (max - min) + min;
+
+      function resize() {
+        ratio = Math.min(devicePixelRatio || 1, 2);
+        width = innerWidth; height = innerHeight;
+        canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        stars = Array.from({ length: settings.starCount }, () => ({
+          x: random(0, width), y: random(0, height), r: random(.5, 1.5),
+          alpha: random(.1, .28), phase: random(0, Math.PI * 2),
+          speed: random(.00012, .00034), drift: random(1, 7)
+        }));
+      }
+
+      function drawStars(time) {
+        for (const star of stars) {
+          const x = star.x + Math.sin(time * star.speed + star.phase) * star.drift;
+          const y = star.y + Math.cos(time * star.speed * .7 + star.phase) * star.drift;
+          const pulse = .78 + Math.sin(time * star.speed * 2 + star.phase) * .22;
+          ctx.beginPath(); ctx.arc(x, y, star.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(205,221,255,${star.alpha * pulse})`; ctx.fill();
+          if (star.r > 1.15) {
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, 9);
+            glow.addColorStop(0, 'rgba(190,205,255,.12)'); glow.addColorStop(1, 'rgba(190,205,255,0)');
+            ctx.fillStyle = glow; ctx.fillRect(x - 9, y - 9, 18, 18);
+          }
+        }
+      }
+
+      function drawTrails(time) {
+        trails = trails.filter(p => time - p.born < settings.trailLife);
+        for (const p of trails) {
+          const progress = (time - p.born) / settings.trailLife;
+          const radius = p.radius * (.65 + progress * .9), alpha = .22 * (1 - progress);
+          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+          glow.addColorStop(0, `rgba(${settings.glow},${alpha})`);
+          glow.addColorStop(.45, `rgba(139,162,255,${alpha * .45})`);
+          glow.addColorStop(1, 'rgba(139,162,255,0)');
+          ctx.fillStyle = glow; ctx.fillRect(p.x - radius, p.y - radius, radius * 2, radius * 2);
+        }
+      }
+
+      function drawRipples(time) {
+        ripples = ripples.filter(r => time - r.born < settings.rippleLife);
+        for (const r of ripples) {
+          const progress = (time - r.born) / settings.rippleLife;
+          const eased = progress < .5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+          const radius = 8 + r.maxRadius * eased, alpha = .2 * (1 - progress);
+          ctx.save(); ctx.lineWidth = 1.2; ctx.shadowBlur = 18;
+          ctx.shadowColor = `rgba(161,184,255,${alpha * .8})`;
+          for (let ring = 0; ring < 2; ring++) {
+            ctx.beginPath(); ctx.ellipse(r.x, r.y, Math.max(1, radius - ring * 34), Math.max(1, radius - ring * 34) * .32, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(174,194,255,${alpha * (ring ? .55 : 1)})`; ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function render(time) {
+        requestAnimationFrame(render);
+        if (time - lastFrame < 24) return;
+        lastFrame = time; ctx.clearRect(0, 0, width, height);
+        drawStars(time); drawTrails(time); drawRipples(time);
+      }
+
+      addEventListener('resize', resize, { passive: true });
+      addEventListener('pointermove', e => {
+        const now = performance.now(); if (now - lastTrail < 42) return; lastTrail = now;
+        trails.push({ x: e.clientX, y: e.clientY, born: now, radius: random(24, 46) });
+      }, { passive: true });
+      addEventListener('pointerdown', e => {
+        ripples.push({ x: e.clientX, y: e.clientY, born: performance.now(),
+          maxRadius: Math.hypot(Math.max(e.clientX, innerWidth - e.clientX), Math.max(e.clientY, innerHeight - e.clientY)) * 1.12 });
+      }, { passive: true });
+      resize(); requestAnimationFrame(render);
+    })();
+  </script>
+  <script>
+const API = 'https://sleep-analytics-api.3082554929.workers.dev';
+const sidKey = 'sleep_analytics_session';
+let sessionId = sessionStorage.getItem(sidKey);
+if (!sessionId) {
+  sessionId = crypto.randomUUID();
+  sessionStorage.setItem(sidKey, sessionId);
+}
+const visitStarted = Date.now();
+let clickSent = false;
+function track(event, extra = {}) {
+  const body = JSON.stringify({ sessionId, event, ...extra });
+  fetch(`${API}/api/track`, {
+    method: 'POST',
+    mode: 'cors',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+    keepalive: true
+  }).catch(() => {});
+}
+track('page_view');
+addEventListener('pointerdown', () => {
+  if (clickSent) return;
+  clickSent = true;
+  track('click');
+}, { passive: true });
+function sendDuration() {
+  const seconds = Math.max(0, Math.round((Date.now() - visitStarted) / 1000));
+  track('page_end', { seconds });
+}
+addEventListener('pagehide', sendDuration, { once: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') sendDuration();
+});
+  </script>
+</body>
+</html>
+
